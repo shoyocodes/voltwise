@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#0b0f1a] text-slate-200 antialiased;
+    font-family: 'Outfit', sans-serif;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-slate-800/50 backdrop-blur-md border border-slate-700/50 rounded-2xl p-6 shadow-xl;
+  }
+
+  .stat-card {
+    @apply card flex flex-col items-center justify-center text-center transition-all duration-300 hover:scale-105 hover:bg-slate-800/80;
+  }
+
+  .nav-link {
+    @apply px-4 py-2 rounded-lg transition-colors duration-200 hover:bg-slate-700/50 whitespace-nowrap;
+  }
+
+  .nav-link.active {
+    @apply bg-indigo-600/20 text-indigo-400 border border-indigo-500/30;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-slate-900;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-700 rounded-full hover:bg-slate-600;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}

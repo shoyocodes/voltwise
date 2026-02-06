@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltwise | Predictive Maintenance & Energy Intelligence</title>
+  <meta name="description"
+    content="A visual dashboard that displays ML-classified motor energy states for decision support.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Unbounded:wght@700&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-[#0b0f1a] text-slate-200">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass border-b border-slate-800 shadow-2xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center gap-2">
+            <div class="bg-indigo-600 p-1.5 rounded-lg">
+              <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-white">Volt<span
+                class="text-indigo-500">wise</span></span>
+          </div>
+          <div class="hidden md:block">
+            <div class="flex items-baseline space-x-4">
+              <button data-page="home" class="nav-link active">Dashboard</button>
+              <button data-page="sensors" class="nav-link">Live Sensors</button>
+              <button data-page="ml" class="nav-link">ML Analysis</button>
+              <button data-page="insights" class="nav-link">Energy Insights</button>
+              <button data-page="about" class="nav-link">About</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-7xl">
+
+      <!-- Dashboard Home -->
+      <section id="page-home" class="page-content space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Health Card -->
+          <div class="lg:col-span-2 card bg-gradient-to-br from-slate-800/80 to-slate-900 border-indigo-500/20">
+            <div class="flex justify-between items-start mb-6">
+              <div>
+                <h2 class="text-2xl font-bold text-white mb-1">System Health Overview</h2>
+                <p class="text-slate-400">Real-time status of motor operational parameters</p>
+              </div>
+              <div id="status-badge"
+                class="px-4 py-1.5 rounded-full bg-green-500/20 text-green-400 border border-green-500/30 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                NORMAL
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Health Score</p>
+                <p class="text-3xl font-bold text-white">98%</p>
+              </div>
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Efficiency</p>
+                <p id="main-efficiency" class="text-3xl font-bold text-indigo-400">92.4%</p>
+              </div>
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Power Load</p>
+                <p id="main-load" class="text-3xl font-bold text-white">65%</p>
+              </div>
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Runtime</p>
+                <p class="text-3xl font-bold text-white">1,240h</p>
+              </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-slate-700/30">
+              <h4 class="text-xs uppercase tracking-widest text-slate-500 font-bold mb-3 italic">Live Diagnostic Feed
+              </h4>
+              <p id="live-health-msg" class="text-base text-slate-400 font-medium tracking-tight leading-snug italic">
+                Initializing diagnostic engine...
+              </p>
+            </div>
+          </div>
+
+          <!-- Energy Efficiency Score Ring -->
+          <div class="card flex flex-col items-center justify-center p-8 bg-slate-900/40">
+            <h3 class="text-lg font-semibold mb-6">Efficiency Index</h3>
+            <div class="relative w-48 h-48">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle cx="96" cy="96" r="80" stroke="currentColor" stroke-width="12" fill="transparent"
+                  class="text-slate-800" />
+                <circle id="efficiency-ring" cx="96" cy="96" r="80" stroke="currentColor" stroke-width="12"
+                  fill="transparent" stroke-dasharray="502.65" stroke-dashoffset="35"
+                  class="text-indigo-500 transition-all duration-1000 ease-out" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="efficiency-value" class="text-4xl font-bold text-white">92</span>
+                <span class="text-slate-400 text-sm">Optimal</span>
+              </div>
+            </div>
+            <p class="mt-6 text-sm text-slate-400 text-center uppercase tracking-widest font-medium">Standard Capacity
+              Delta"
+            </p>
+          </div>
+        </div>
+
+        <!-- Charts Preview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="card h-80">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-yellow-500"></i> Current Consumption (A)
+            </h3>
+            <div class="h-64">
+              <canvas id="currentChart"></canvas>
+            </div>
+          </div>
+          <div class="card h-80">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <i data-lucide="thermometer" class="w-4 h-4 text-orange-500"></i> Thermal Profile (°C)
+            </h3>
+            <div class="h-64">
+              <canvas id="tempChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Sensor View -->
+      <section id="page-sensors" class="page-content hidden space-y-8">
+        <div class="flex justify-between items-end">
+          <div>
+            <h2 class="text-3xl font-bold text-white">Live Telemetry</h2>
+            <p class="text-slate-400">High-frequency industrial sensor monitoring & diagnostics</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <button id="btn-export"
+              class="flex items-center gap-2 px-5 py-2.5 bg-slate-700/40 backdrop-blur-sm hover:bg-slate-700/60 text-white rounded-lg border border-slate-600/50 transition-all font-medium text-sm">
+              <i data-lucide="download" class="w-4 h-4"></i> Export Data
+            </button>
+            <span
+              class="px-3 py-1 rounded bg-red-500/10 text-red-500 text-[10px] font-bold tracking-widest border border-red-500/20 animate-pulse uppercase">
+              Live Stream Active
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+          <div class="stat-card">
+            <i data-lucide="zap" class="w-8 h-8 text-yellow-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Voltage (V)</p>
+            <h4 id="val-voltage" class="text-3xl font-bold text-white">230V</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-yellow-500 h-full w-[95%] transition-all"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i data-lucide="battery-charging" class="w-8 h-8 text-indigo-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Current (A)</p>
+            <h4 id="val-current" class="text-3xl font-bold text-white">4.2</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-indigo-500 h-full w-[42%] transition-all"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i data-lucide="thermometer" class="w-8 h-8 text-orange-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Temperature</p>
+            <h4 id="val-temp" class="text-3xl font-bold text-white">42°C</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-orange-500 h-full w-[46%] transition-all"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i data-lucide="waves" class="w-8 h-8 text-cyan-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Vibration</p>
+            <h4 id="val-vibration" class="text-3xl font-bold text-white">0.4</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-cyan-500 h-full w-[8%] transition-all"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i data-lucide="gauge" class="w-8 h-8 text-emerald-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Load (%)</p>
+            <h4 id="val-load" class="text-3xl font-bold text-white">65%</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-emerald-500 h-full w-[65%] transition-all"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card h-96">
+          <h3 class="text-lg font-semibold mb-4">Multi-variate Sensor Timeline</h3>
+          <canvas id="liveChart"></canvas>
+        </div>
+      </section>
+
+      <!-- ML Classification Page -->
+      <section id="page-ml" class="page-content hidden space-y-8">
+        <div class="flex justify-between items-end">
+          <div>
+            <h2 class="text-3xl font-bold text-white">Intelligence Engine</h2>
+            <p class="text-slate-400">Random Forest Ensemble Diagnostics & Neural Patterns</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="bg-indigo-600/10 border border-indigo-500/20 rounded-lg px-4 py-2 text-right">
+              <p class="text-[10px] uppercase tracking-[0.2em] text-indigo-400 font-bold mb-1">Model Architecture</p>
+              <p class="text-base font-mono text-white leading-none">RF-V2.4.1-STABLE</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="space-y-6">
+            <div class="card bg-indigo-900/10 border-indigo-500/20">
+              <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="brain-circuit" class="w-6 h-6 text-indigo-400"></i> Model Performance
+              </h3>
+              <div class="flex items-center gap-8 py-4">
+                <div>
+                  <p class="text-slate-400 text-sm uppercase tracking-wider">Classification Accuracy</p>
+                  <div class="flex items-baseline gap-1">
+                    <p id="accuracy-display" class="text-5xl font-black text-white">94.7</p>
+                    <p class="text-2xl font-bold text-indigo-500">%</p>
+                  </div>
+                </div>
+                <div class="h-16 w-px bg-slate-700"></div>
+                <div>
+                  <p class="text-slate-400 text-sm uppercase tracking-wider">Algorithm</p>
+                  <p class="text-2xl font-semibold text-indigo-300">Random Forest</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="text-lg font-semibold mb-6 flex items-center gap-2">
+                <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-indigo-400"></i> Feature Importance
+              </h3>
+              <div class="h-48">
+                <canvas id="importanceChart"></canvas>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="card flex flex-col h-full bg-[#0f172a]/80 border-slate-700/50">
+            <h3 class="text-lg font-semibold mb-6 flex items-center gap-2">
+              <i data-lucide="grid" class="w-5 h-5 text-indigo-400"></i> Confusion Matrix
+            </h3>
+            <div
+              class="flex-grow bg-slate-900/40 rounded-xl relative overflow-hidden flex items-center justify-center border border-slate-800/50 p-4">
+              <!-- Confusion Matrix -->
+              <div class="grid grid-cols-4 gap-2 w-full h-full text-[10px] sm:text-xs">
+                <div
+                  class="col-span-1 flex items-center justify-center text-slate-500 -rotate-90 origin-center absolute left-1 inset-y-0">
+                  ACTUAL</div>
+                <div class="absolute top-3 inset-x-0 text-center text-slate-500">PREDICTED</div>
+
+                <div></div>
+                <div class="p-1 flex items-center justify-center text-center font-medium">Normal</div>
+                <div class="p-1 flex items-center justify-center text-center font-medium">Under</div>
+                <div class="p-1 flex items-center justify-center text-center font-medium">Risk</div>
+
+                <div class="p-1 flex items-center justify-center font-medium">Normal</div>
+                <div class="bg-indigo-600/40 rounded flex items-center justify-center text-white font-bold text-lg">45
+                </div>
+                <div class="bg-slate-800/40 rounded flex items-center justify-center text-slate-500 italic">2</div>
+                <div class="bg-slate-800/40 rounded flex items-center justify-center text-slate-500 italic">0</div>
+
+                <div class="p-1 flex items-center justify-center font-medium">Under</div>
+                <div class="bg-slate-800/40 rounded flex items-center justify-center text-slate-500 italic">1</div>
+                <div class="bg-indigo-700/40 rounded flex items-center justify-center text-white font-bold text-lg">38
+                </div>
+                <div class="bg-slate-800/40 rounded flex items-center justify-center text-slate-500 italic">0</div>
+
+                <div class="p-1 flex items-center justify-center font-medium">Risk</div>
+                <div class="bg-slate-800/40 rounded flex items-center justify-center text-slate-500 italic">0</div>
+                <div class="bg-slate-800/40 rounded flex items-center justify-center text-slate-500 italic">1</div>
+                <div class="bg-indigo-500/40 rounded flex items-center justify-center text-white font-bold text-lg">42
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Energy Insights Page -->
+      <section id="page-insights" class="page-content hidden space-y-8">
+        <div>
+          <h2 class="text-3xl font-bold text-white">Efficiency Intelligence</h2>
+          <p class="text-slate-400">Advanced energy optimization strategies & historical waste analysis</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2 card">
+            <h3 class="text-lg font-semibold mb-6 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-400"></i> Energy Waste by Condition
+            </h3>
+            <div class="h-80">
+              <canvas id="insightsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card flex flex-col text-center">
+            <h3 class="text-lg font-semibold mb-6 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-5 h-5 text-emerald-400"></i> Operation Distribution
+            </h3>
+            <div class="flex-grow flex items-center justify-center relative min-h-[250px]">
+              <canvas id="distributionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Page (Modern SaaS Redesign) -->
+      <section id="page-about" class="page-content hidden relative overflow-hidden">
+
+        <!-- Subtle Dot Grid Background -->
+        <div class="absolute inset-0 z-0 opacity-[0.03]"
+          style="background-image: radial-gradient(#6366f1 1px, transparent 1px); background-size: 32px 32px;"></div>
+
+        <div class="relative z-10 max-w-6xl mx-auto py-24 px-6 space-y-24">
+
+          <!-- Hero Area -->
+          <div class="text-center space-y-6 max-w-3xl mx-auto">
+            <span
+              class="px-4 py-1.5 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold uppercase tracking-widest border border-indigo-500/20">The
+              Vision</span>
+            <h2 class="text-6xl font-black text-white tracking-tighter leading-none">
+              Industrial intelligence, <span class="text-indigo-500">reimagined.</span>
+            </h2>
+            <p class="text-xl text-slate-400 leading-relaxed font-medium">
+              Voltwise is more than just a dashboard. It's a bridge between high-stakes physical machinery and
+              actionable digital intelligence.
+            </p>
+          </div>
+
+          <!-- Feature Columns (What & Why) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <!-- Pillar 1 -->
+            <div class="space-y-6 group">
+              <div
+                class="p-4 bg-indigo-500/10 rounded-2xl w-fit text-indigo-400 border border-indigo-500/20 group-hover:bg-indigo-500/20 transition-all">
+                <i data-lucide="crosshair" class="w-10 h-10"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-white">Our Mission</h3>
+              <p class="text-slate-400 leading-relaxed">
+                To eliminate industrial downtime through non-invasive monitoring. We listen to the "vital signs" of your
+                motors to catch failure points before they become costly catastrophes.
+              </p>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="space-y-6 group">
+              <div
+                class="p-4 bg-emerald-500/10 rounded-2xl w-fit text-emerald-400 border border-emerald-500/20 group-hover:bg-emerald-500/20 transition-all">
+                <i data-lucide="cpu" class="w-10 h-10"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-white">The Intelligence</h3>
+              <p class="text-slate-400 leading-relaxed">
+                Powered by a custom-trained Machine Learning engine, Voltwise classifies motor states in real-time,
+                translating electrical signatures into clear operational categories.
+              </p>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div class="space-y-6 group">
+              <div
+                class="p-4 bg-orange-500/10 rounded-2xl w-fit text-orange-400 border border-orange-500/20 group-hover:bg-orange-500/20 transition-all">
+                <i data-lucide="zap" class="w-10 h-10"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-white">Real Impact</h3>
+              <p class="text-slate-400 leading-relaxed">
+                From energy optimization to predictive maintenance, we provide the insights needed to prolong equipment
+                life and reduce metabolic waste across your entire infrastructure.
+              </p>
+            </div>
+          </div>
+
+          <!-- "How it Works" Progress Bar (Compact SaaS Style) -->
+          <div class="pt-12">
+            <div class="bg-slate-900/50 border border-slate-800 rounded-3xl p-10 space-y-12">
+              <div class="text-center">
+                <h3 class="text-xl font-bold text-white uppercase tracking-widest">How it Works</h3>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                <!-- Step 1 -->
+                <div class="flex items-start gap-4">
+                  <div
+                    class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-black">
+                    1</div>
+                  <div class="space-y-1">
+                    <p class="font-bold text-white">Harvest</p>
+                    <p class="text-xs text-slate-500">Sensors capture vibration and current data.</p>
+                  </div>
+                </div>
+                <!-- Step 2 -->
+                <div class="flex items-start gap-4">
+                  <div
+                    class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-black">
+                    2</div>
+                  <div class="space-y-1">
+                    <p class="font-bold text-white">Classify</p>
+                    <p class="text-xs text-slate-500">ML Engine identifies the operational state.</p>
+                  </div>
+                </div>
+                <!-- Step 3 -->
+                <div class="flex items-start gap-4">
+                  <div
+                    class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-black">
+                    3</div>
+                  <div class="space-y-1">
+                    <p class="font-bold text-white">Insight</p>
+                    <p class="text-xs text-slate-500">Actionable data appears on your dashboard.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Developer Credit Footnote -->
+          <div class="text-center pt-8">
+            <p class="text-[10px] text-slate-600 uppercase tracking-[0.4em] font-black">
+              Built with precision by <a href="https://github.com/shoyocodes" target="_blank"
+                class="text-indigo-500 hover:text-white transition-colors no-underline">shoyocodes</a>
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="glass mt-12 py-8 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-slate-500 text-sm">© 2026 Voltwise Predictive Analytics. All rights reserved.</p>
+        <p class="text-slate-600 text-xs mt-1 italic">"Visualizing motor energy efficiency through data intelligence."
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal"
+    class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-[#0b0f1a]/80 backdrop-blur-md transition-opacity duration-300 opacity-0">
+    <div id="modal-content"
+      class="bg-slate-900 border border-slate-700/50 p-8 rounded-2xl max-w-md w-full mx-4 shadow-2xl transform transition-transform duration-300 scale-95">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="p-3 bg-red-500/20 rounded-xl">
+          <i data-lucide="alert-circle" class="w-8 h-8 text-red-400"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-white">No Telemetry Data</h3>
+          <p class="text-slate-400">Wait for the live stream to populate before exporting.</p>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <p class="text-sm text-slate-400 leading-relaxed">
+          The Voltwise dashboard requires at least one data point in the history buffer to generate a CSV export. Please
+          ensure the motor's <span class="text-indigo-400 font-bold">real-time connection</span> is active.
+        </p>
+        <button id="close-modal"
+          class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-all font-bold">
+          Acknowledge
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

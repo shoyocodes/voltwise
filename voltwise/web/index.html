@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotorSense| Predictive Maintenance & Energy Intelligence</title>
+  <meta name="description"
+    content="A visual dashboard that displays ML-classified motor energy states for decision support.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-[#0b0f1a] text-slate-200">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass border-b border-slate-800 shadow-2xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center gap-2">
+            <div class="bg-indigo-600 p-1.5 rounded-lg">
+              <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-white">Motor<span
+                class="text-indigo-500">Sense</span></span>
+          </div>
+          <div class="hidden md:block">
+            <div class="flex items-baseline space-x-4">
+              <button data-page="home" class="nav-link active">Dashboard</button>
+              <button data-page="sensors" class="nav-link">Live Sensors</button>
+              <button data-page="ml" class="nav-link">ML Analysis</button>
+              <button data-page="insights" class="nav-link">Energy Insights</button>
+              <button data-page="about" class="nav-link">About</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-7xl">
+
+      <!-- Dashboard Home -->
+      <section id="page-home" class="page-content space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Health Card -->
+          <div class="lg:col-span-2 card bg-gradient-to-br from-slate-800/80 to-slate-900 border-indigo-500/20">
+            <div class="flex justify-between items-start mb-6">
+              <div>
+                <h2 class="text-2xl font-bold text-white mb-1">System Health Overview</h2>
+                <p class="text-slate-400">Real-time status of motor operational parameters</p>
+              </div>
+              <div id="status-badge"
+                class="px-4 py-1.5 rounded-full bg-green-500/20 text-green-400 border border-green-500/30 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                NORMAL
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Health Score</p>
+                <p class="text-3xl font-bold text-white">98%</p>
+              </div>
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Efficiency</p>
+                <p id="main-efficiency" class="text-3xl font-bold text-indigo-400">92.4%</p>
+              </div>
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Power Load</p>
+                <p id="main-load" class="text-3xl font-bold text-white">65%</p>
+              </div>
+              <div class="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-700/50">
+                <p class="text-slate-400 text-sm mb-1">Runtime</p>
+                <p class="text-3xl font-bold text-white">1,240h</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Energy Efficiency Score Ring -->
+          <div class="card flex flex-col items-center justify-center p-8 bg-slate-900/40">
+            <h3 class="text-lg font-semibold mb-6">Efficiency Index</h3>
+            <div class="relative w-48 h-48">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle cx="96" cy="96" r="80" stroke="currentColor" stroke-width="12" fill="transparent"
+                  class="text-slate-800" />
+                <circle id="efficiency-ring" cx="96" cy="96" r="80" stroke="currentColor" stroke-width="12"
+                  fill="transparent" stroke-dasharray="502.65" stroke-dashoffset="35"
+                  class="text-indigo-500 transition-all duration-1000 ease-out" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="efficiency-value" class="text-4xl font-bold text-white">92</span>
+                <span class="text-slate-400 text-sm">Optimal</span>
+              </div>
+            </div>
+            <p class="mt-6 text-sm text-slate-400 text-center uppercase tracking-widest font-medium">Standard Capacity
+              Delta</p>
+          </div>
+        </div>
+
+        <!-- Charts Preview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="card h-80">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-yellow-500"></i> Current Consumption (A)
+            </h3>
+            <div class="h-64">
+              <canvas id="currentChart"></canvas>
+            </div>
+          </div>
+          <div class="card h-80">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <i data-lucide="thermometer" class="w-4 h-4 text-orange-500"></i> Thermal Profile (°C)
+            </h3>
+            <div class="h-64">
+              <canvas id="tempChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Sensor View -->
+      <section id="page-sensors" class="page-content hidden space-y-8">
+        <div class="flex justify-between items-end">
+          <div>
+            <h2 class="text-3xl font-bold text-white">Live Telemetry</h2>
+            <p class="text-slate-400">High-frequency sensor data stream</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="text-xs text-slate-500 animate-pulse flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> LIVE STREAMING
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="stat-card">
+            <i data-lucide="battery-charging" class="w-8 h-8 text-indigo-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Current (A)</p>
+            <h4 id="val-current" class="text-3xl font-bold text-white">4.2</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-indigo-500 h-full w-[42%] transition-all"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i data-lucide="thermometer" class="w-8 h-8 text-orange-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Temperature</p>
+            <h4 id="val-temp" class="text-3xl font-bold text-white">42°C</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-orange-500 h-full w-[46%] transition-all"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i data-lucide="waves" class="w-8 h-8 text-cyan-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Vibration</p>
+            <h4 id="val-vibration" class="text-3xl font-bold text-white">0.4</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-cyan-500 h-full w-[8%] transition-all"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i data-lucide="gauge" class="w-8 h-8 text-emerald-400 mb-2"></i>
+            <p class="text-slate-400 text-sm">Load (%)</p>
+            <h4 id="val-load" class="text-3xl font-bold text-white">65%</h4>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div class="bg-emerald-500 h-full w-[65%] transition-all"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card h-96">
+          <h3 class="text-lg font-semibold mb-4">Multi-variate Sensor Timeline</h3>
+          <canvas id="liveChart"></canvas>
+        </div>
+      </section>
+
+      <!-- ML Classification Page -->
+      <section id="page-ml" class="page-content hidden space-y-8">
+        <div>
+          <h2 class="text-3xl font-bold text-white">Machine Learning Pipeline</h2>
+          <p class="text-slate-400">Decision Tree Classification Logic & Results</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="space-y-6">
+            <div class="card bg-indigo-900/10 border-indigo-500/20">
+              <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="brain-circuit" class="w-6 h-6 text-indigo-400"></i> Model Performance
+              </h3>
+              <div class="flex items-center gap-8 py-4">
+                <div>
+                  <p class="text-slate-400 text-sm uppercase tracking-wider">Classification Accuracy</p>
+                  <p class="text-5xl font-black text-white">96.5<span class="text-indigo-500">%</span></p>
+                </div>
+                <div class="h-16 w-px bg-slate-700"></div>
+                <div>
+                  <p class="text-slate-400 text-sm uppercase tracking-wider">Algorithm</p>
+                  <p class="text-2xl font-semibold text-indigo-300">Decision Tree</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="text-lg font-semibold mb-6">Classification Decision Path</h3>
+              <div class="space-y-4">
+                <div class="flex items-center gap-4 p-3 rounded-lg bg-slate-800/50">
+                  <div
+                    class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                    1</div>
+                  <p class="text-sm">Check <span class="text-indigo-400 font-mono">Load &lt; 30%</span> and <span
+                      class="text-indigo-400 font-mono">Current &lt; 5A</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-4 p-3 rounded-lg bg-slate-800/50">
+                  <div
+                    class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                    2</div>
+                  <p class="text-sm">Validate <span class="text-indigo-400 font-mono">Current &lt; 7A</span>, <span
+                      class="text-indigo-400 font-mono">Vibration &lt; 2</span>, <span
+                      class="text-indigo-400 font-mono">Temp &lt; 70°C</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-4 p-3 rounded-lg bg-slate-800/50 opacity-60">
+                  <div
+                    class="w-8 h-8 rounded-full bg-slate-700 text-slate-400 flex items-center justify-center font-bold">
+                    ...</div>
+                  <p class="text-sm italic text-slate-500">Recursive pruning continues for 4 more levels</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-semibold mb-6">Confusion Matrix</h3>
+            <div
+              class="aspect-square bg-slate-900 rounded-xl relative overflow-hidden flex items-center justify-center border border-slate-700">
+              <!-- Confusion Matrix Mockup -->
+              <div class="grid grid-cols-4 gap-1 p-2 w-full h-full text-[10px] sm:text-xs">
+                <div
+                  class="col-span-1 flex items-center justify-center text-slate-500 -rotate-90 origin-center absolute left-1 inset-y-0">
+                  ACTUAL</div>
+                <div class="absolute top-1 inset-x-0 text-center text-slate-500">PREDICTED</div>
+
+                <div></div>
+                <div class="p-1 flex items-center justify-center text-center font-medium">Normal</div>
+                <div class="p-1 flex items-center justify-center text-center font-medium">Under</div>
+                <div class="p-1 flex items-center justify-center text-center font-medium">Risk</div>
+
+                <div class="p-1 flex items-center justify-center font-medium">Normal</div>
+                <div class="bg-indigo-600 rounded flex items-center justify-center text-white font-bold text-lg">45
+                </div>
+                <div class="bg-slate-800 rounded flex items-center justify-center">2</div>
+                <div class="bg-slate-800 rounded flex items-center justify-center">0</div>
+
+                <div class="p-1 flex items-center justify-center font-medium">Under</div>
+                <div class="bg-slate-800 rounded flex items-center justify-center">1</div>
+                <div class="bg-indigo-700 rounded flex items-center justify-center text-white font-bold text-lg">38
+                </div>
+                <div class="bg-slate-800 rounded flex items-center justify-center">0</div>
+
+                <div class="p-1 flex items-center justify-center font-medium">Risk</div>
+                <div class="bg-slate-800 rounded flex items-center justify-center">0</div>
+                <div class="bg-slate-800 rounded flex items-center justify-center">1</div>
+                <div class="bg-indigo-500 rounded flex items-center justify-center text-white font-bold text-lg">42
+                </div>
+              </div>
+              <div
+                class="absolute bottom-4 right-4 bg-black/60 backdrop-blur px-3 py-1 rounded-full text-[10px] text-slate-400">
+                Visualized ML Test Results (N=200)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Energy Insights Page -->
+      <section id="page-insights" class="page-content hidden space-y-8">
+        <div>
+          <h2 class="text-3xl font-bold text-white">Efficiency Intel</h2>
+          <p class="text-slate-400">Industrial energy optimization strategy</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="md:col-span-2 card">
+            <h3 class="text-lg font-semibold mb-6 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-400"></i> Energy Waste by Condition
+            </h3>
+            <div class="h-80">
+              <canvas id="insightsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card bg-gradient-to-br from-indigo-900/20 to-slate-900 border-indigo-500/20">
+            <h3 class="text-xl font-bold mb-6">Optimization Tips</h3>
+            <div id="insight-container" class="space-y-6">
+              <!-- Dynamically updated -->
+              <div class="flex gap-4">
+                <div
+                  class="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <i data-lucide="check-circle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-white">Current Class: Normal</h4>
+                  <p class="text-sm text-slate-400 mt-1">Maintaining optimal efficiency. Scheduled maintenance in 150
+                    operative hours.</p>
+                </div>
+              </div>
+            </div>
+            <button
+              class="w-full mt-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 transition-colors font-semibold text-white">
+              Generate Full Report
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Page -->
+      <section id="page-about" class="page-content hidden max-w-4xl mx-auto py-12">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl font-bold text-white mb-4">Methodology & Research</h2>
+          <p class="text-xl text-slate-400">Bridging heavy machinery with artificial intelligence</p>
+        </div>
+
+        <div class="space-y-12">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h3 class="text-2xl font-bold text-white mb-4">The Objective</h3>
+              <p class="text-slate-400 leading-relaxed">
+                MotorSense was developed to provide a visual interface for complex motor energy data. By using a
+                supervised learning approach (Decision Tree), we classify motor states into four distinct operational
+                conditions based on current, temperature, vibration, and load.
+              </p>
+            </div>
+            <div class="card p-0 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800"
+                alt="Motor Engineering" class="w-full h-48 object-cover">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="card">
+              <h4 class="font-bold text-indigo-400 mb-2">Sensors Used</h4>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div> SCT-013 (Current)
+                </li>
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div> DS18B20 (Temperature)
+                </li>
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div> ADXL345 (Vibration)
+                </li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4 class="font-bold text-orange-400 mb-2">ML Stack</h4>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div> Scikit-Learn
+                </li>
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div> Python (Backend logic)
+                </li>
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div> Synthetic Datasets
+                </li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4 class="font-bold text-emerald-400 mb-2">Limitations</h4>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Offline Training
+                </li>
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Synthetic Base
+                </li>
+                <li class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Fixed Decision Rules
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="glass mt-12 py-8 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-slate-500 text-sm">© 2026 MotorSense Predictive Analytics. All rights reserved.</p>
+        <p class="text-slate-600 text-xs mt-1 italic">"Visualizing motor energy efficiency through data intelligence."
+        </p>
+      </div>
+    </footer>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
